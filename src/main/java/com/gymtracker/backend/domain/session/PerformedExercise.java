@@ -74,6 +74,7 @@ public class PerformedExercise {
 
     public double getVolume() {
         return sets.stream()
+                .filter(set -> !set.isWarmup())
                 .mapToDouble(WorkoutSet::getVolume)
                 .sum();
     }
