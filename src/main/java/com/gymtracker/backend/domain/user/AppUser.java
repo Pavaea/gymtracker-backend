@@ -26,6 +26,10 @@ public class AppUser {
     //        this.sessions = sessions;
     //    }
     //
+    public UUID getId() {
+        return id;
+    }
+
     public Role getRole() {
         return role;
     }
