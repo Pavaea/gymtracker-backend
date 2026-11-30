@@ -6,13 +6,12 @@ import com.gymtracker.backend.domain.rest.ExerciseRestTime;
 import com.gymtracker.backend.domain.rest.ExerciseRestTimeRepository;
 import com.gymtracker.backend.domain.user.AppUser;
 import com.gymtracker.backend.domain.user.AppUserRepository;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.util.List;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -22,9 +21,10 @@ public class RestTimeService {
     private final ExerciseRepository exerciseRepository;
     private final AppUserRepository appUserRepository;
 
-    public RestTimeService(ExerciseRestTimeRepository restTimeRepository,
-                           ExerciseRepository exerciseRepository,
-                           AppUserRepository appUserRepository) {
+    public RestTimeService(
+            ExerciseRestTimeRepository restTimeRepository,
+            ExerciseRepository exerciseRepository,
+            AppUserRepository appUserRepository) {
         this.restTimeRepository = restTimeRepository;
         this.exerciseRepository = exerciseRepository;
         this.appUserRepository = appUserRepository;
@@ -36,7 +36,8 @@ public class RestTimeService {
     }
 
     public ExerciseRestTime setRestTime(String username, UUID exerciseId, int restSeconds) {
-        return restTimeRepository.findByAppUserUsernameAndExerciseId(username, exerciseId)
+        return restTimeRepository
+                .findByAppUserUsernameAndExerciseId(username, exerciseId)
                 .map(restTime -> {
                     restTime.setRestSeconds(restSeconds);
                     return restTime;
@@ -46,17 +47,20 @@ public class RestTimeService {
     }
 
     public void resetRestTime(String username, UUID exerciseId) {
-        restTimeRepository.findByAppUserUsernameAndExerciseId(username, exerciseId)
+        restTimeRepository
+                .findByAppUserUsernameAndExerciseId(username, exerciseId)
                 .ifPresent(restTimeRepository::delete);
     }
 
     private AppUser findUser(String username) {
-        return appUserRepository.findByUsername(username)
+        return appUserRepository
+                .findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
 
     private Exercise findExercise(UUID exerciseId) {
-        return exerciseRepository.findById(exerciseId)
+        return exerciseRepository
+                .findById(exerciseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exercise not found"));
     }
 }

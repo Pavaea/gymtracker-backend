@@ -4,7 +4,6 @@ import com.gymtracker.backend.domain.exercise.Equipment;
 import com.gymtracker.backend.domain.exercise.Exercise;
 import com.gymtracker.backend.domain.exercise.MovementPattern;
 import com.gymtracker.backend.domain.exercise.Muscle;
-
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
@@ -15,8 +14,7 @@ public record ExerciseResponse(
         Equipment equipment,
         MovementPattern movementPattern,
         List<Muscle> primaryMuscles,
-        List<Muscle> secondaryMuscles
-) {
+        List<Muscle> secondaryMuscles) {
 
     public static ExerciseResponse from(Exercise exercise) {
         return new ExerciseResponse(
@@ -25,8 +23,7 @@ public record ExerciseResponse(
                 exercise.getEquipment(),
                 exercise.getMovementPattern(),
                 sorted(exercise.getPrimaryMuscles()),
-                sorted(exercise.getSecondaryMuscles())
-        );
+                sorted(exercise.getSecondaryMuscles()));
     }
 
     private static List<Muscle> sorted(Set<Muscle> muscles) {

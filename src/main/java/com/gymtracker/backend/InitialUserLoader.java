@@ -1,14 +1,13 @@
 package com.gymtracker.backend;
 
+import com.gymtracker.backend.domain.user.AppUser;
 import com.gymtracker.backend.domain.user.AppUserRepository;
 import com.gymtracker.backend.domain.user.Role;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
-import com.gymtracker.backend.domain.user.AppUser;
 
 @Component
 @ConditionalOnProperty(name = "app.seed.enabled", havingValue = "true")
@@ -16,7 +15,6 @@ public class InitialUserLoader implements CommandLineRunner {
 
     private final AppUserRepository appUserRepository;
     private final PasswordEncoder passwordEncoder;
-
 
     @Value("${app.seed.username}")
     private String adminUsername;

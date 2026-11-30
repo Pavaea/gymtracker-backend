@@ -4,13 +4,12 @@ import com.gymtracker.backend.service.RestTimeService;
 import com.gymtracker.backend.web.dto.RestTimeRequest;
 import com.gymtracker.backend.web.dto.RestTimeResponse;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/rest-times")
@@ -30,9 +29,10 @@ public class RestTimeController {
     }
 
     @PutMapping("/{exerciseId}")
-    public RestTimeResponse setRestTime(@AuthenticationPrincipal User user,
-                                        @PathVariable UUID exerciseId,
-                                        @Valid @RequestBody RestTimeRequest request) {
+    public RestTimeResponse setRestTime(
+            @AuthenticationPrincipal User user,
+            @PathVariable UUID exerciseId,
+            @Valid @RequestBody RestTimeRequest request) {
         return RestTimeResponse.from(
                 restTimeService.setRestTime(user.getUsername(), exerciseId, request.restSeconds()));
     }

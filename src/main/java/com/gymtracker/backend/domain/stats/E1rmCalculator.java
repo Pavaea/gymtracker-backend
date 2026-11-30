@@ -6,8 +6,7 @@ public final class E1rmCalculator {
 
     static final int MAX_EFFECTIVE_REPS = 10;
 
-    private E1rmCalculator() {
-    }
+    private E1rmCalculator() {}
 
     public static OptionalDouble estimate(double weight, int reps, Integer rir) {
         int effectiveReps = reps + (rir == null ? 0 : rir);

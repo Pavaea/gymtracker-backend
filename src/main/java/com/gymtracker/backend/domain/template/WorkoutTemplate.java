@@ -9,6 +9,6 @@ public class WorkoutTemplate {
     private UUID ownerUserId;
     private List<TemplateExercise> predefinedExercises;
 
-    //Clone template into new session
-    //Save session as new template
+    // Clone template into new session
+    // Save session as new template
 }

@@ -1,5 +1,9 @@
 package com.gymtracker.backend.service;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.when;
+
 import com.gymtracker.backend.domain.exercise.Exercise;
 import com.gymtracker.backend.domain.exercise.ExerciseRepository;
 import com.gymtracker.backend.domain.exercise.Muscle;
@@ -10,15 +14,6 @@ import com.gymtracker.backend.domain.session.WorkoutSet;
 import com.gymtracker.backend.web.dto.E1rmPointResponse;
 import com.gymtracker.backend.web.dto.PersonalRecordResponse;
 import com.gymtracker.backend.web.dto.WeeklyStatsResponse;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.http.HttpStatus;
-import org.springframework.test.util.ReflectionTestUtils;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -29,10 +24,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
+import org.springframework.web.server.ResponseStatusException;
 
 @ExtendWith(MockitoExtension.class)
 class StatsServiceTest {
@@ -41,6 +40,7 @@ class StatsServiceTest {
 
     @Mock
     private WorkoutSessionRepository sessionRepository;
+
     @Mock
     private ExerciseRepository exerciseRepository;
 
@@ -109,8 +109,8 @@ class StatsServiceTest {
         when(exerciseRepository.existsById(unknown)).thenReturn(false);
 
         assertThatThrownBy(() -> service.getE1rmHistory("alice", unknown))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        e -> assertThat(e.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+                .isInstanceOfSatisfying(ResponseStatusException.class, e -> assertThat(e.getStatusCode())
+                        .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     @Test
@@ -127,8 +127,8 @@ class StatsServiceTest {
         assertThat(week.weekStart()).isEqualTo(LocalDate.of(2026, 11, 23));
         assertThat(week.workSets()).isEqualTo(3);
         assertThat(week.totalVolume()).isEqualTo(1700);
-        assertThat(week.setsPerMuscle()).isEqualTo(Map.of(
-                Muscle.CHEST, 2.0, Muscle.TRICEPS, 1.0, Muscle.QUADRICEPS, 1.0, Muscle.GLUTES, 1.0));
+        assertThat(week.setsPerMuscle())
+                .isEqualTo(Map.of(Muscle.CHEST, 2.0, Muscle.TRICEPS, 1.0, Muscle.QUADRICEPS, 1.0, Muscle.GLUTES, 1.0));
     }
 
     @Test
@@ -141,13 +141,15 @@ class StatsServiceTest {
 
         List<WeeklyStatsResponse> weeks = service.getWeeklyStats("alice", 2);
 
-        assertThat(weeks).extracting(WeeklyStatsResponse::weekStart)
+        assertThat(weeks)
+                .extracting(WeeklyStatsResponse::weekStart)
                 .containsExactly(LocalDate.of(2026, 11, 23), LocalDate.of(2026, 11, 16));
         assertThat(weeks).extracting(WeeklyStatsResponse::workSets).containsExactly(0, 1);
     }
 
     private void givenSessions(WorkoutSession... newestFirst) {
-        when(sessionRepository.findByAppUserUsernameOrderByStartTimeDesc("alice")).thenReturn(List.of(newestFirst));
+        when(sessionRepository.findByAppUserUsernameOrderByStartTimeDesc("alice"))
+                .thenReturn(List.of(newestFirst));
     }
 
     private static WorkoutSession session(LocalDateTime start) {
@@ -166,8 +168,8 @@ class StatsServiceTest {
         return exercise;
     }
 
-    private static void addSet(WorkoutSession session, Exercise exercise, double weight, int reps, Integer rir,
-                               boolean warmup) {
+    private static void addSet(
+            WorkoutSession session, Exercise exercise, double weight, int reps, Integer rir, boolean warmup) {
         PerformedExercise performed = session.getExercises().stream()
                 .filter(pe -> pe.getExercise() == exercise)
                 .findFirst()

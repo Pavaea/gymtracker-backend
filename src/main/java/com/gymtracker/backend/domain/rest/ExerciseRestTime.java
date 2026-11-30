@@ -3,7 +3,6 @@ package com.gymtracker.backend.domain.rest;
 import com.gymtracker.backend.domain.exercise.Exercise;
 import com.gymtracker.backend.domain.user.AppUser;
 import jakarta.persistence.*;
-
 import java.util.UUID;
 
 @Entity
@@ -22,8 +21,7 @@ public class ExerciseRestTime {
 
     private int restSeconds;
 
-    protected ExerciseRestTime() {
-    }
+    protected ExerciseRestTime() {}
 
     public ExerciseRestTime(AppUser appUser, Exercise exercise, int restSeconds) {
         this.appUser = appUser;

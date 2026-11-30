@@ -1,5 +1,7 @@
 package com.gymtracker.backend.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.gymtracker.backend.service.JwtService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -11,8 +13,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.User;
-
-import static org.assertj.core.api.Assertions.assertThat;
 
 class JwtAuthenticationFilterTest {
 
@@ -57,8 +57,9 @@ class JwtAuthenticationFilterTest {
 
     @Test
     void tokenSignedWithOtherSecretIsRejected() throws Exception {
-        String token = new JwtService("other-secret").generateToken(new UsernamePasswordAuthenticationToken(
-                "alice", null, AuthorityUtils.createAuthorityList("ROLE_ADMIN")));
+        String token = new JwtService("other-secret")
+                .generateToken(new UsernamePasswordAuthenticationToken(
+                        "alice", null, AuthorityUtils.createAuthorityList("ROLE_ADMIN")));
         MockHttpServletRequest request = new MockHttpServletRequest();
         request.addHeader("Authorization", "Bearer " + token);
         MockHttpServletResponse response = new MockHttpServletResponse();

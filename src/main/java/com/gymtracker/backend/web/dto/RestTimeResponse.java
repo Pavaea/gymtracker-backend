@@ -1,7 +1,6 @@
 package com.gymtracker.backend.web.dto;
 
 import com.gymtracker.backend.domain.rest.ExerciseRestTime;
-
 import java.util.UUID;
 
 public record RestTimeResponse(UUID exerciseId, int restSeconds) {

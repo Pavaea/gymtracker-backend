@@ -12,11 +12,6 @@ import com.gymtracker.backend.web.dto.PersonalRecordResponse;
 import com.gymtracker.backend.web.dto.PersonalRecordResponse.E1rmRecord;
 import com.gymtracker.backend.web.dto.PersonalRecordResponse.LiftRecord;
 import com.gymtracker.backend.web.dto.WeeklyStatsResponse;
-import org.springframework.http.HttpStatus;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.server.ResponseStatusException;
-
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -29,17 +24,20 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @Transactional(readOnly = true)
 public class StatsService {
 
-    private static final Comparator<Estimate> BY_E1RM_EARLIEST_FIRST = Comparator
-            .comparingDouble(Estimate::e1rm)
+    private static final Comparator<Estimate> BY_E1RM_EARLIEST_FIRST = Comparator.comparingDouble(Estimate::e1rm)
             .thenComparing(e -> e.workSet().date(), Comparator.reverseOrder());
 
-    private static final Comparator<WorkSet> BY_WEIGHT_EARLIEST_FIRST = Comparator
-            .comparingDouble((WorkSet ws) -> ws.set().getWeight())
+    private static final Comparator<WorkSet> BY_WEIGHT_EARLIEST_FIRST = Comparator.comparingDouble(
+                    (WorkSet ws) -> ws.set().getWeight())
             .thenComparingInt(ws -> ws.set().getReps())
             .thenComparing(WorkSet::date, Comparator.reverseOrder());
 
@@ -47,8 +45,8 @@ public class StatsService {
     private final ExerciseRepository exerciseRepository;
     private final Clock clock;
 
-    public StatsService(WorkoutSessionRepository sessionRepository, ExerciseRepository exerciseRepository,
-                        Clock clock) {
+    public StatsService(
+            WorkoutSessionRepository sessionRepository, ExerciseRepository exerciseRepository, Clock clock) {
         this.sessionRepository = sessionRepository;
         this.exerciseRepository = exerciseRepository;
         this.clock = clock;
@@ -71,14 +69,17 @@ public class StatsService {
         Map<UUID, Optional<Estimate>> bestPerSession = workSets(username)
                 .filter(ws -> ws.exercise().getId().equals(exerciseId))
                 .flatMap(StatsService::estimate)
-                .collect(Collectors.groupingBy(e -> e.workSet().sessionId(),
-                        Collectors.maxBy(BY_E1RM_EARLIEST_FIRST)));
+                .collect(Collectors.groupingBy(e -> e.workSet().sessionId(), Collectors.maxBy(BY_E1RM_EARLIEST_FIRST)));
 
         return bestPerSession.values().stream()
                 .flatMap(Optional::stream)
                 .sorted(Comparator.comparing(e -> e.workSet().date()))
-                .map(e -> new E1rmPointResponse(e.workSet().date(), e.workSet().sessionId(), e.e1rm(),
-                        e.workSet().set().getWeight(), e.workSet().set().getReps()))
+                .map(e -> new E1rmPointResponse(
+                        e.workSet().date(),
+                        e.workSet().sessionId(),
+                        e.e1rm(),
+                        e.workSet().set().getWeight(),
+                        e.workSet().set().getReps()))
                 .toList();
     }
 
@@ -96,7 +97,8 @@ public class StatsService {
     }
 
     private static WeeklyStatsResponse toWeeklyStats(LocalDate weekStart, List<WorkSet> sets) {
-        double totalVolume = sets.stream().mapToDouble(ws -> ws.set().getVolume()).sum();
+        double totalVolume =
+                sets.stream().mapToDouble(ws -> ws.set().getVolume()).sum();
         Map<Muscle, Double> setsPerMuscle = new EnumMap<>(Muscle.class);
         for (WorkSet ws : sets) {
             ws.exercise().getPrimaryMuscles().forEach(m -> setsPerMuscle.merge(m, 1.0, Double::sum));
@@ -114,7 +116,10 @@ public class StatsService {
         E1rmRecord bestE1rm = sets.stream()
                 .flatMap(StatsService::estimate)
                 .max(BY_E1RM_EARLIEST_FIRST)
-                .map(e -> new E1rmRecord(e.e1rm(), e.workSet().set().getWeight(), e.workSet().set().getReps(),
+                .map(e -> new E1rmRecord(
+                        e.e1rm(),
+                        e.workSet().set().getWeight(),
+                        e.workSet().set().getReps(),
                         e.workSet().date()))
                 .orElse(null);
         LiftRecord heaviest = sets.stream()
@@ -131,10 +136,9 @@ public class StatsService {
 
     private static Stream<WorkSet> workSets(WorkoutSession session) {
         LocalDate date = session.getStartTime().toLocalDate();
-        return session.getExercises().stream()
-                .flatMap(pe -> pe.getSets().stream()
-                        .filter(set -> !set.isWarmup())
-                        .map(set -> new WorkSet(date, session.getId(), pe.getExercise(), set)));
+        return session.getExercises().stream().flatMap(pe -> pe.getSets().stream()
+                .filter(set -> !set.isWarmup())
+                .map(set -> new WorkSet(date, session.getId(), pe.getExercise(), set)));
     }
 
     private static Stream<Estimate> estimate(WorkSet ws) {
@@ -143,9 +147,7 @@ public class StatsService {
                 .mapToObj(e1rm -> new Estimate(ws, e1rm));
     }
 
-    record WorkSet(LocalDate date, UUID sessionId, Exercise exercise, WorkoutSet set) {
-    }
+    record WorkSet(LocalDate date, UUID sessionId, Exercise exercise, WorkoutSet set) {}
 
-    record Estimate(WorkSet workSet, double e1rm) {
-    }
+    record Estimate(WorkSet workSet, double e1rm) {}
 }

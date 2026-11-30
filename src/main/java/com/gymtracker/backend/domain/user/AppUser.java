@@ -1,10 +1,8 @@
 package com.gymtracker.backend.domain.user;
 
-import com.gymtracker.backend.domain.session.WorkoutSession;
 import jakarta.persistence.*;
-
-import java.util.List;
 import java.util.UUID;
+
 @Entity
 public class AppUser {
     @Id
@@ -13,20 +11,21 @@ public class AppUser {
 
     private String username;
     private String passwordHash;
+
     @Enumerated(EnumType.STRING)
     private Role role;
 
-//    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
-//    private List<WorkoutSession> sessions;
+    //    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    //    private List<WorkoutSession> sessions;
 
-//    public List<WorkoutSession> getSessions() {
-//        return sessions;
-//    }
+    //    public List<WorkoutSession> getSessions() {
+    //        return sessions;
+    //    }
 
-//    public void setSessions(List<WorkoutSession> sessions) {
-//        this.sessions = sessions;
-//    }
-//
+    //    public void setSessions(List<WorkoutSession> sessions) {
+    //        this.sessions = sessions;
+    //    }
+    //
     public Role getRole() {
         return role;
     }
@@ -51,10 +50,9 @@ public class AppUser {
         this.username = username;
     }
 
-
-    //Can start a new session
+    // Can start a new session
     //
-    //Can access their own history
+    // Can access their own history
     //
-    //Can apply a template
+    // Can apply a template
 }

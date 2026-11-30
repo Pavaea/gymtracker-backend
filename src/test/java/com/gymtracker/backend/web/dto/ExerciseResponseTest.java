@@ -1,12 +1,12 @@
 package com.gymtracker.backend.web.dto;
 
+import static com.gymtracker.backend.domain.exercise.Muscle.*;
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.gymtracker.backend.domain.exercise.Equipment;
 import com.gymtracker.backend.domain.exercise.Exercise;
 import com.gymtracker.backend.domain.exercise.MovementPattern;
 import org.junit.jupiter.api.Test;
-
-import static com.gymtracker.backend.domain.exercise.Muscle.*;
-import static org.assertj.core.api.Assertions.assertThat;
 
 class ExerciseResponseTest {
 

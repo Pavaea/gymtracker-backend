@@ -1,7 +1,6 @@
 package com.gymtracker.backend.domain.session;
 
 import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -10,6 +9,7 @@ public class WorkoutSet {
     @Id
     @GeneratedValue
     private UUID id;
+
     private int setNumber;
     private int reps;
     private double weight;

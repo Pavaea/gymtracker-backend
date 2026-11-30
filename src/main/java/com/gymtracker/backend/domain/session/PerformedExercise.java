@@ -2,7 +2,6 @@ package com.gymtracker.backend.domain.session;
 
 import com.gymtracker.backend.domain.exercise.Exercise;
 import jakarta.persistence.*;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
