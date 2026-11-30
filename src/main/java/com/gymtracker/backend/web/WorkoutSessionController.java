@@ -57,7 +57,7 @@ public class WorkoutSessionController {
                                   @PathVariable UUID performedExerciseId,
                                   @Valid @RequestBody AddSetRequest request) {
         return SessionResponse.from(sessionService.addSet(user.getUsername(), sessionId, performedExerciseId,
-                request.weight(), request.reps(), request.rir()));
+                request.weight(), request.reps(), request.rir(), request.warmup()));
     }
 
     @DeleteMapping("/{sessionId}/exercises/{performedExerciseId}/sets/{setId}")

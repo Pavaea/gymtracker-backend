@@ -1,7 +1,10 @@
 package com.gymtracker.backend.service;
 
 import com.gymtracker.backend.domain.exercise.ExerciseRepository;
+import com.gymtracker.backend.domain.exercise.Exercise;
+import com.gymtracker.backend.domain.session.PerformedExercise;
 import com.gymtracker.backend.domain.session.WorkoutSession;
+import com.gymtracker.backend.domain.session.WorkoutSet;
 import com.gymtracker.backend.domain.session.WorkoutSessionRepository;
 import com.gymtracker.backend.domain.user.AppUser;
 import com.gymtracker.backend.domain.user.AppUserRepository;
@@ -12,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -97,8 +101,25 @@ class WorkoutSessionServiceTest {
     void addSetFailsForExerciseNotInSession() {
         when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(openSession()));
 
-        assertStatus(() -> service.addSet("alice", sessionId, UUID.randomUUID(), 100, 5, null),
+        assertStatus(() -> service.addSet("alice", sessionId, UUID.randomUUID(), 100, 5, null, false),
                 HttpStatus.NOT_FOUND);
+    }
+
+    @Test
+    void addSetStoresWarmUpFlag() {
+        WorkoutSession session = openSession();
+        PerformedExercise squat = new PerformedExercise();
+        squat.setExercise(new Exercise());
+        session.addExercise(squat);
+        UUID performedExerciseId = UUID.randomUUID();
+        ReflectionTestUtils.setField(squat, "id", performedExerciseId);
+        when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(session));
+
+        service.addSet("alice", sessionId, performedExerciseId, 60, 5, null, true);
+
+        WorkoutSet set = squat.getSets().get(0);
+        assertThat(set.isWarmup()).isTrue();
+        assertThat(set.getWeight()).isEqualTo(60);
     }
 
     @Test

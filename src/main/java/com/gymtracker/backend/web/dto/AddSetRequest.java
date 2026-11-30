@@ -8,5 +8,6 @@ import jakarta.validation.constraints.PositiveOrZero;
 public record AddSetRequest(
         @PositiveOrZero double weight,
         @Positive int reps,
-        @Min(0) @Max(10) Integer rir
+        @Min(0) @Max(10) Integer rir,
+        boolean warmup
 ) {}

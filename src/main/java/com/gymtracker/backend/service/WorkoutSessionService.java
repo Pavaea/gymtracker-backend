@@ -68,7 +68,7 @@ public class WorkoutSessionService {
     }
 
     public WorkoutSession addSet(String username, UUID sessionId, UUID performedExerciseId,
-                                 double weight, int reps, Integer rir) {
+                                 double weight, int reps, Integer rir, boolean warmup) {
         WorkoutSession session = findOpenSession(username, sessionId);
         PerformedExercise performedExercise = findPerformedExercise(session, performedExerciseId);
 
@@ -76,6 +76,7 @@ public class WorkoutSessionService {
         set.setWeight(weight);
         set.setReps(reps);
         set.setRir(rir);
+        set.setWarmup(warmup);
         performedExercise.addSet(set);
         return session;
     }
