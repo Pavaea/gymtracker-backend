@@ -1,14 +1,13 @@
 package com.gymtracker.backend.service;
 
-
 import com.auth0.jwt.JWT;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
+import java.util.Date;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
-import java.util.Date;
 
 @Service
 public class JwtService {
@@ -22,7 +21,11 @@ public class JwtService {
     public String generateToken(Authentication auth) {
         return JWT.create()
                 .withSubject(auth.getName())
-                .withClaim("roles", auth.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList())
+                .withClaim(
+                        "roles",
+                        auth.getAuthorities().stream()
+                                .map(GrantedAuthority::getAuthority)
+                                .toList())
                 .withIssuedAt(new Date())
                 .withExpiresAt(new Date(System.currentTimeMillis() + 1000 * 60 * 60)) // 1h
                 .sign(algorithm);

@@ -1,7 +1,6 @@
 package com.gymtracker.backend.web.dto;
 
 import com.gymtracker.backend.domain.session.WorkoutSession;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -12,8 +11,7 @@ public record SessionResponse(
         LocalDateTime endTime,
         long durationSeconds,
         double totalVolume,
-        List<PerformedExerciseResponse> exercises
-) {
+        List<PerformedExerciseResponse> exercises) {
 
     public static SessionResponse from(WorkoutSession session) {
         return new SessionResponse(
@@ -22,7 +20,8 @@ public record SessionResponse(
                 session.getEndTime(),
                 session.getDuration().toSeconds(),
                 session.getTotalVolume(),
-                session.getExercises().stream().map(PerformedExerciseResponse::from).toList()
-        );
+                session.getExercises().stream()
+                        .map(PerformedExerciseResponse::from)
+                        .toList());
     }
 }

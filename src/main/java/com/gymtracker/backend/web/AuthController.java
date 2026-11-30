@@ -23,10 +23,7 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<?> login(@RequestBody LoginRequest loginRequest) {
         Authentication auth = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        loginRequest.username(), loginRequest.password()
-                )
-        );
+                new UsernamePasswordAuthenticationToken(loginRequest.username(), loginRequest.password()));
 
         String token = jwtService.generateToken(auth);
         return ResponseEntity.ok(new TokenResponse(token));
@@ -34,4 +31,5 @@ public class AuthController {
 }
 
 record LoginRequest(String username, String password) {}
+
 record TokenResponse(String token) {}

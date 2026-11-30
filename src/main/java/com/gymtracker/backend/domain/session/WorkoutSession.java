@@ -2,7 +2,6 @@ package com.gymtracker.backend.domain.session;
 
 import com.gymtracker.backend.domain.user.AppUser;
 import jakarta.persistence.*;
-
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -84,9 +83,7 @@ public class WorkoutSession {
     }
 
     public double getTotalVolume() {
-        return exercises.stream()
-                .mapToDouble(PerformedExercise::getVolume)
-                .sum();
+        return exercises.stream().mapToDouble(PerformedExercise::getVolume).sum();
     }
 
     public Duration getDuration() {

@@ -2,11 +2,10 @@ package com.gymtracker.backend.web;
 
 import com.gymtracker.backend.domain.exercise.ExerciseRepository;
 import com.gymtracker.backend.web.dto.ExerciseResponse;
+import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.util.List;
 
 @RestController
 @RequestMapping("/api/exercises")

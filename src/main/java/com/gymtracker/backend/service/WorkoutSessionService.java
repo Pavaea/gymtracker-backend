@@ -8,14 +8,13 @@ import com.gymtracker.backend.domain.session.WorkoutSessionRepository;
 import com.gymtracker.backend.domain.session.WorkoutSet;
 import com.gymtracker.backend.domain.user.AppUser;
 import com.gymtracker.backend.domain.user.AppUserRepository;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
-
-import java.time.LocalDateTime;
-import java.util.List;
-import java.util.UUID;
 
 @Service
 @Transactional
@@ -25,9 +24,10 @@ public class WorkoutSessionService {
     private final ExerciseRepository exerciseRepository;
     private final AppUserRepository appUserRepository;
 
-    public WorkoutSessionService(WorkoutSessionRepository sessionRepository,
-                                 ExerciseRepository exerciseRepository,
-                                 AppUserRepository appUserRepository) {
+    public WorkoutSessionService(
+            WorkoutSessionRepository sessionRepository,
+            ExerciseRepository exerciseRepository,
+            AppUserRepository appUserRepository) {
         this.sessionRepository = sessionRepository;
         this.exerciseRepository = exerciseRepository;
         this.appUserRepository = appUserRepository;
@@ -37,7 +37,8 @@ public class WorkoutSessionService {
         if (sessionRepository.existsByAppUserUsernameAndEndTimeIsNull(username)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Another session is still open");
         }
-        AppUser user = appUserRepository.findByUsername(username)
+        AppUser user = appUserRepository
+                .findByUsername(username)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
         WorkoutSession session = new WorkoutSession();
@@ -58,7 +59,8 @@ public class WorkoutSessionService {
 
     public WorkoutSession addExercise(String username, UUID sessionId, UUID exerciseId) {
         WorkoutSession session = findOpenSession(username, sessionId);
-        Exercise exercise = exerciseRepository.findById(exerciseId)
+        Exercise exercise = exerciseRepository
+                .findById(exerciseId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exercise not found"));
 
         PerformedExercise performedExercise = new PerformedExercise();
@@ -67,8 +69,14 @@ public class WorkoutSessionService {
         return session;
     }
 
-    public WorkoutSession addSet(String username, UUID sessionId, UUID performedExerciseId,
-                                 double weight, int reps, Integer rir, boolean warmup) {
+    public WorkoutSession addSet(
+            String username,
+            UUID sessionId,
+            UUID performedExerciseId,
+            double weight,
+            int reps,
+            Integer rir,
+            boolean warmup) {
         WorkoutSession session = findOpenSession(username, sessionId);
         PerformedExercise performedExercise = findPerformedExercise(session, performedExerciseId);
 
@@ -101,7 +109,8 @@ public class WorkoutSessionService {
     }
 
     private WorkoutSession findOwnedSession(String username, UUID sessionId) {
-        return sessionRepository.findById(sessionId)
+        return sessionRepository
+                .findById(sessionId)
                 .filter(session -> session.getUser().getUsername().equals(username))
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Session not found"));
     }

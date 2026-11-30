@@ -1,4 +1,5 @@
 package com.gymtracker.backend.service;
+
 import com.gymtracker.backend.domain.user.AppUser;
 import com.gymtracker.backend.domain.user.AppUserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -17,11 +18,10 @@ public class CustomUserDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        AppUser appUser = userRepo.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+        AppUser appUser =
+                userRepo.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
-        return org.springframework.security.core.userdetails.User
-                .withUsername(appUser.getUsername())
+        return org.springframework.security.core.userdetails.User.withUsername(appUser.getUsername())
                 .password(appUser.getPasswordHash()) // already encoded
                 .roles(appUser.getRole().name())
                 .build();
