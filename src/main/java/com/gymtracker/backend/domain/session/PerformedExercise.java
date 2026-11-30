@@ -72,5 +72,9 @@ public class PerformedExercise {
         }
     }
 
-    //Calculate total volume for this exercise
+    public double getVolume() {
+        return sets.stream()
+                .mapToDouble(WorkoutSet::getVolume)
+                .sum();
+    }
 }

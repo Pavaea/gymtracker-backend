@@ -3,6 +3,7 @@ package com.gymtracker.backend.domain.session;
 import com.gymtracker.backend.domain.user.AppUser;
 import jakarta.persistence.*;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -82,7 +83,14 @@ public class WorkoutSession {
         return endTime != null;
     }
 
-    //Track total volume
-    //
-    //Get session duration
+    public double getTotalVolume() {
+        return exercises.stream()
+                .mapToDouble(PerformedExercise::getVolume)
+                .sum();
+    }
+
+    public Duration getDuration() {
+        LocalDateTime end = isClosed() ? endTime : LocalDateTime.now();
+        return Duration.between(startTime, end);
+    }
 }

@@ -61,7 +61,8 @@ public class WorkoutSet {
     public void setRir(Integer rir) {
         this.rir = rir;
     }
-//Calculate volume: reps * weight
-    //Could be converted to a simple record
 
+    public double getVolume() {
+        return reps * weight;
+    }
 }
