@@ -42,6 +42,16 @@ Docker, GitHub Actions.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+  user([Browser]) --> spa["React SPA<br/>GitHub Pages"]
+  spa -- "REST, JWT as Bearer token" --> api["Spring Boot API<br/>Render"]
+  api -- "JPA" --> db[("PostgreSQL<br/>Neon")]
+  flyway["Flyway migrations<br/>at startup"] -.-> db
+```
+
+Inside the API:
+
 ```
 web (controllers, DTO records)  ->  service  ->  domain (entities, repositories)  ->  PostgreSQL
 ```
@@ -61,6 +71,27 @@ web (controllers, DTO records)  ->  service  ->  domain (entities, repositories)
   Epley formula with reps plus reps in reserve, skips warm-ups and sets above
   10 effective reps, and rounds to 0.5 kg. For weekly sets a primary muscle
   counts 1, a secondary muscle 0.5.
+
+Logging a set and flagging a PR:
+
+```mermaid
+sequenceDiagram
+  participant UI as React SPA
+  participant C as WorkoutSessionController
+  participant WS as WorkoutSessionService
+  participant St as StatsService
+  participant DB as PostgreSQL
+
+  UI->>C: POST /api/sessions/{id}/exercises/{peId}/sets
+  C->>WS: addSet(weight, reps, rir, warmup)
+  WS->>DB: save set
+  WS-->>C: session
+  C->>St: getPersonalRecordSetIds(user)
+  St->>DB: load sessions, oldest first
+  Note over St: skip warm-up sets<br/>e1RM = weight × (1 + (reps + RIR) / 30)<br/>a single rep to failure counts as its weight<br/>no estimate above 10 effective reps<br/>PR if it beats every earlier set of the exercise<br/>never in the first session with that exercise
+  St-->>C: PR set ids
+  C-->>UI: 201, session with personalRecord per set
+```
 
 ## Running it
 
