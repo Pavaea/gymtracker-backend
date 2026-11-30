@@ -49,16 +49,12 @@ public class SecurityConfig {
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
                 .exceptionHandling(exceptions ->
                         exceptions.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
-                .authorizeHttpRequests(auth -> auth.requestMatchers("/", "/login", "/error", "/css/**", "/js/**")
+                .authorizeHttpRequests(auth -> auth.requestMatchers("/login", "/error")
                         .permitAll()
                         .requestMatchers("/api/admin/**")
                         .hasRole("ADMIN")
-                        .requestMatchers("/user/**")
-                        .hasRole("USER")
                         .anyRequest()
-                        .authenticated())
-                .logout(logout ->
-                        logout.logoutUrl("/logout").logoutSuccessUrl("/").permitAll());
+                        .authenticated());
 
         return http.build();
     }
