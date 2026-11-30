@@ -27,6 +27,21 @@ class WorkoutSessionTest {
     }
 
     @Test
+    void warmUpSetsAreExcludedFromVolume() {
+        WorkoutSession session = new WorkoutSession();
+        PerformedExercise squat = new PerformedExercise();
+        session.addExercise(squat);
+        WorkoutSet warmup = set(60, 5);
+        warmup.setWarmup(true);
+        squat.addSet(warmup);
+        squat.addSet(set(140, 5));
+
+        assertThat(warmup.getSetNumber()).isEqualTo(1);
+        assertThat(squat.getVolume()).isEqualTo(700);
+        assertThat(session.getTotalVolume()).isEqualTo(700);
+    }
+
+    @Test
     void emptySessionHasZeroVolume() {
         assertThat(new WorkoutSession().getTotalVolume()).isZero();
     }
