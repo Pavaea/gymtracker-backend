@@ -9,7 +9,7 @@ volume per muscle.
 - Live app: https://pavaea.github.io/gymtracker-frontend/
 - Live API: https://gymtracker-backend-zurk.onrender.com (free tier, the first
   request after a while can take up to a minute while the server starts).
-  Register an account to try it.
+  Register an account or start a temporary demo account to try it.
 
 ## Why
 
@@ -30,6 +30,8 @@ migrations, tests and CI.
 - Sets that beat the previous best e1RM are marked as personal records
 - Rest time per exercise, stored per user; every set records when it was
   logged, so the actual rest between sets is visible
+- Temporary demo accounts for visitors: each one gets its own six weeks of
+  sample training and is deleted after two hours
 - Admin endpoints to list and delete users
 
 ## Tech stack
@@ -102,6 +104,12 @@ export APP_DEMO_ENABLED=true   # optional
 | `APP_DEMO_ENABLED` | no | Create the demo account with sample workouts |
 | `APP_SEED_ENABLED`, `ADMIN_USERNAME`, `ADMIN_PASSWORD` | no | Create an admin user on start |
 
+Visitor demo accounts are limited by the `app.demo.*` settings in
+`application.properties`: at most 5 at a time (`max-live`), 2 per IP per hour
+(`max-per-ip-per-hour`), deleted after 2 hours (`lifetime`) by a job that
+runs every 10 minutes (`cleanup-interval`). Like any Spring property they can
+be overridden with environment variables, for example `APP_DEMO_MAX_LIVE=10`.
+
 ## API
 
 Interactive docs are served by the app itself: Swagger UI at
@@ -109,7 +117,7 @@ Interactive docs are served by the app itself: Swagger UI at
 spec at `/v3/api-docs` (also on the [live API](https://gymtracker-backend-zurk.onrender.com/swagger-ui.html)).
 Log in, copy the token and use the Authorize button to try requests.
 
-All endpoints except `/login` and `/register` need the header
+All endpoints except `/login`, `/register` and `/demo` need the header
 `Authorization: Bearer <token>`. Request and response bodies are JSON. Times
 are local date-times without a zone.
 
@@ -117,6 +125,7 @@ are local date-times without a zone.
 |---|---|---|
 | POST | `/register` | Create an account, returns `{token}` |
 | POST | `/login` | Log in, returns `{token}` |
+| POST | `/demo` | Create a temporary demo account, returns `{token, username}`; 429 after 2 per IP per hour, 503 when all demo slots are in use |
 | GET | `/api/exercises` | Exercise library |
 | POST | `/api/sessions` | Start a workout |
 | GET | `/api/sessions` | All workouts, newest first |
@@ -154,8 +163,8 @@ runs the format check, unit tests and integration tests.
   weekly grouping, session rules, rest times.
 - **Integration tests** start the whole application against a real
   PostgreSQL 16 container (Testcontainers) and call the API over MockMvc:
-  auth, the workout flow, stats, rest times, registration and admin. They
-  need Docker.
+  auth, the workout flow, stats, rest times, registration, visitor demos
+  and admin. They need Docker.
 - **Spotless** with palantir-java-format checks formatting; `./gradlew spotlessApply`
   fixes it.
 - **GitHub Actions** runs the build and builds the Docker image on every pull
@@ -174,3 +183,7 @@ runs the format check, unit tests and integration tests.
 - **Token handling.** Tokens are valid for one hour with no refresh token or
   server-side revocation. That is enough for this app, but a logout only
   removes the token on the client.
+- **Demo limits live partly in memory.** The cap of 5 demo accounts is
+  counted in the database, but the per-IP limit is kept in memory. It resets
+  when the server restarts and would not be shared between several instances,
+  which is fine for a single free instance.
