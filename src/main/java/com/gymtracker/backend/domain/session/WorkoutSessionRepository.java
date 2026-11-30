@@ -7,5 +7,6 @@ import java.util.List;
 import java.util.UUID;
 @Repository
 public interface WorkoutSessionRepository extends JpaRepository <WorkoutSession, UUID>{
-    List<WorkoutSession> findByAppUserUsername(String username);
+    List<WorkoutSession> findByAppUserUsernameOrderByStartTimeDesc(String username);
+    boolean existsByAppUserUsernameAndEndTimeIsNull(String username);
 }

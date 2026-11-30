@@ -16,6 +16,10 @@ public class Exercise {
     private String category;
     private String muscleGroup;
 
+    public UUID getId() {
+        return id;
+    }
+
     public String getMuscleGroup() {
         return muscleGroup;
     }
