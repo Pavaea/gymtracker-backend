@@ -1,5 +1,6 @@
 package com.gymtracker.backend.integration;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -7,6 +8,7 @@ import com.gymtracker.backend.domain.user.AppUser;
 import com.gymtracker.backend.domain.user.AppUserRepository;
 import com.gymtracker.backend.domain.user.Role;
 import com.jayway.jsonpath.JsonPath;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -61,6 +63,41 @@ abstract class IntegrationTest {
 
     String tokenForNewUser() throws Exception {
         return login(createUser());
+    }
+
+    String exerciseId(String token, String name) throws Exception {
+        String body = body(auth(get("/api/exercises"), token));
+        return JsonPath.<List<String>>read(body, "$[?(@.name == '%s')].id".formatted(name))
+                .getFirst();
+    }
+
+    String startSession(String token) throws Exception {
+        return JsonPath.read(body(auth(post("/api/sessions"), token)), "$.id");
+    }
+
+    String addExercise(String token, String sessionId, String exerciseId) throws Exception {
+        String body = body(json(
+                post("/api/sessions/{id}/exercises", sessionId),
+                token,
+                "{\"exerciseId\":\"%s\"}".formatted(exerciseId)));
+        return JsonPath.read(body, "$.exercises[-1].id");
+    }
+
+    void addSet(String token, String sessionId, String performedExerciseId, String set) throws Exception {
+        mvc.perform(json(post("/api/sessions/{id}/exercises/{pe}/sets", sessionId, performedExerciseId), token, set))
+                .andExpect(status().isCreated());
+    }
+
+    void closeSession(String token, String sessionId) throws Exception {
+        mvc.perform(auth(post("/api/sessions/{id}/close", sessionId), token)).andExpect(status().isOk());
+    }
+
+    String body(MockHttpServletRequestBuilder request) throws Exception {
+        return mvc.perform(request)
+                .andExpect(status().is2xxSuccessful())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
     }
 
     static MockHttpServletRequestBuilder auth(MockHttpServletRequestBuilder request, String token) {
