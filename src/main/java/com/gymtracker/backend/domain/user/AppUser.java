@@ -1,6 +1,7 @@
 package com.gymtracker.backend.domain.user;
 
 import jakarta.persistence.*;
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -14,6 +15,9 @@ public class AppUser {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    private boolean demo;
+    private LocalDateTime createdAt;
 
     //    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
     //    private List<WorkoutSession> sessions;
@@ -44,6 +48,22 @@ public class AppUser {
 
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public boolean isDemo() {
+        return demo;
+    }
+
+    public void setDemo(boolean demo) {
+        this.demo = demo;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     public String getUsername() {
