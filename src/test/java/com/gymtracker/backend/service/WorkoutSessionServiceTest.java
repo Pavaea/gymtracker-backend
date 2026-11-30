@@ -97,7 +97,7 @@ class WorkoutSessionServiceTest {
     void addSetFailsForExerciseNotInSession() {
         when(sessionRepository.findById(sessionId)).thenReturn(Optional.of(openSession()));
 
-        assertStatus(() -> service.addSet("alice", sessionId, UUID.randomUUID(), 100, 5, null),
+        assertStatus(() -> service.addSet("alice", sessionId, UUID.randomUUID(), 100, 5, null, false),
                 HttpStatus.NOT_FOUND);
     }
 

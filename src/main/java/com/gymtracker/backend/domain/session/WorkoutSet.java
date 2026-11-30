@@ -13,6 +13,7 @@ public class WorkoutSet {
     private int reps;
     private double weight;
     private Integer rir;
+    private boolean warmup;
 
     @ManyToOne
     @JoinColumn(name = "performed_exercise_id")
@@ -60,6 +61,14 @@ public class WorkoutSet {
 
     public void setRir(Integer rir) {
         this.rir = rir;
+    }
+
+    public boolean isWarmup() {
+        return warmup;
+    }
+
+    public void setWarmup(boolean warmup) {
+        this.warmup = warmup;
     }
 
     public double getVolume() {
