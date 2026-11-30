@@ -147,6 +147,34 @@ class StatsServiceTest {
         assertThat(weeks).extracting(WeeklyStatsResponse::workSets).containsExactly(0, 1);
     }
 
+    @Test
+    void noRecordsInTheFirstSessionOfAnExercise() {
+        WorkoutSession first = session(LocalDateTime.of(2026, 11, 2, 18, 0));
+        addSet(first, bench, 100, 5, null, false);
+        addSet(first, bench, 110, 5, null, false);
+        givenSessions(first);
+
+        assertThat(service.getPersonalRecordSetIds("alice")).isEmpty();
+    }
+
+    @Test
+    void setBeatingTheEarlierBestE1rmIsARecord() {
+        WorkoutSession first = session(LocalDateTime.of(2026, 11, 2, 18, 0));
+        addSet(first, bench, 100, 5, null, false);
+        addSet(first, squat, 140, 5, null, false);
+        WorkoutSession second = session(LocalDateTime.of(2026, 11, 9, 18, 0));
+        addSet(second, bench, 140, 1, null, true);
+        WorkoutSet equal = addSet(second, bench, 100, 5, null, false);
+        WorkoutSet record = addSet(second, bench, 105, 5, null, false);
+        WorkoutSet newExercise = addSet(second, deadlift(), 200, 5, null, false);
+        WorkoutSet weaker = addSet(second, squat, 130, 5, null, false);
+        givenSessions(second, first);
+
+        assertThat(service.getPersonalRecordSetIds("alice"))
+                .containsExactly(record.getId())
+                .doesNotContain(equal.getId(), newExercise.getId(), weaker.getId());
+    }
+
     private void givenSessions(WorkoutSession... newestFirst) {
         when(sessionRepository.findByAppUserUsernameOrderByStartTimeDesc("alice"))
                 .thenReturn(List.of(newestFirst));
@@ -159,6 +187,10 @@ class StatsServiceTest {
         return session;
     }
 
+    private static Exercise deadlift() {
+        return exercise("Deadlift", Set.of(Muscle.HAMSTRINGS), Set.of());
+    }
+
     private static Exercise exercise(String name, Set<Muscle> primary, Set<Muscle> secondary) {
         Exercise exercise = new Exercise();
         ReflectionTestUtils.setField(exercise, "id", UUID.randomUUID());
@@ -168,7 +200,7 @@ class StatsServiceTest {
         return exercise;
     }
 
-    private static void addSet(
+    private static WorkoutSet addSet(
             WorkoutSession session, Exercise exercise, double weight, int reps, Integer rir, boolean warmup) {
         PerformedExercise performed = session.getExercises().stream()
                 .filter(pe -> pe.getExercise() == exercise)
@@ -180,10 +212,12 @@ class StatsServiceTest {
                     return pe;
                 });
         WorkoutSet set = new WorkoutSet();
+        ReflectionTestUtils.setField(set, "id", UUID.randomUUID());
         set.setWeight(weight);
         set.setReps(reps);
         set.setRir(rir);
         set.setWarmup(warmup);
         performed.addSet(set);
+        return set;
     }
 }
