@@ -77,6 +77,7 @@ public class WorkoutSessionService {
         set.setReps(reps);
         set.setRir(rir);
         set.setWarmup(warmup);
+        set.setLoggedAt(LocalDateTime.now());
         performedExercise.addSet(set);
         return session;
     }
