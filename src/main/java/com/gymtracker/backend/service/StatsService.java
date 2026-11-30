@@ -18,9 +18,12 @@ import java.time.LocalDate;
 import java.time.temporal.TemporalAdjusters;
 import java.util.Comparator;
 import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -81,6 +84,26 @@ public class StatsService {
                         e.workSet().set().getWeight(),
                         e.workSet().set().getReps()))
                 .toList();
+    }
+
+    public Set<UUID> getPersonalRecordSetIds(String username) {
+        List<WorkoutSession> oldestFirst = sessionRepository
+                .findByAppUserUsernameOrderByStartTimeDesc(username)
+                .reversed();
+        Map<UUID, Double> bestE1rmByExercise = new HashMap<>();
+        Set<UUID> recordSetIds = new HashSet<>();
+        for (WorkoutSession session : oldestFirst) {
+            Set<UUID> trainedBefore = Set.copyOf(bestE1rmByExercise.keySet());
+            workSets(session).flatMap(StatsService::estimate).forEach(estimate -> {
+                UUID exerciseId = estimate.workSet().exercise().getId();
+                Double best = bestE1rmByExercise.get(exerciseId);
+                if (trainedBefore.contains(exerciseId) && estimate.e1rm() > best) {
+                    recordSetIds.add(estimate.workSet().set().getId());
+                }
+                bestE1rmByExercise.merge(exerciseId, estimate.e1rm(), Math::max);
+            });
+        }
+        return recordSetIds;
     }
 
     public List<WeeklyStatsResponse> getWeeklyStats(String username, int weeks) {

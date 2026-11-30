@@ -52,6 +52,22 @@ class StatsAndRestTimeIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    void setBeatingAnEarlierSessionIsMarkedAsRecord() throws Exception {
+        String first = startSession(token);
+        addSet(token, first, addExercise(token, first, bench), "{\"weight\":100,\"reps\":5}");
+        closeSession(token, first);
+
+        String second = startSession(token);
+        String performed = addExercise(token, second, bench);
+        addSet(token, second, performed, "{\"weight\":100,\"reps\":5}");
+        addSet(token, second, performed, "{\"weight\":105,\"reps\":5}");
+
+        mvc.perform(auth(get("/api/sessions/{id}", second), token))
+                .andExpect(jsonPath("$.exercises[0].sets[0].personalRecord").value(false))
+                .andExpect(jsonPath("$.exercises[0].sets[1].personalRecord").value(true));
+    }
+
+    @Test
     void weeksOutOfRangeIsBadRequest() throws Exception {
         mvc.perform(auth(get("/api/stats/weekly").param("weeks", "53"), token)).andExpect(status().isBadRequest());
     }
