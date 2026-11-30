@@ -106,7 +106,7 @@ class WorkoutSessionServiceTest {
     }
 
     @Test
-    void addSetStoresWarmUpFlag() {
+    void addSetStoresWarmUpFlagAndLogTime() {
         WorkoutSession session = openSession();
         PerformedExercise squat = new PerformedExercise();
         squat.setExercise(new Exercise());
@@ -120,6 +120,7 @@ class WorkoutSessionServiceTest {
         WorkoutSet set = squat.getSets().get(0);
         assertThat(set.isWarmup()).isTrue();
         assertThat(set.getWeight()).isEqualTo(60);
+        assertThat(set.getLoggedAt()).isNotNull();
     }
 
     @Test
