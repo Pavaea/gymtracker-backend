@@ -2,7 +2,6 @@ package com.gymtracker.backend.web;
 
 import com.gymtracker.backend.domain.exercise.ExerciseRepository;
 import com.gymtracker.backend.web.dto.ExerciseResponse;
-import org.springframework.data.domain.Sort;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,7 +20,7 @@ public class ExerciseController {
 
     @GetMapping
     public List<ExerciseResponse> getExercises() {
-        return exerciseRepository.findAll(Sort.by("name")).stream()
+        return exerciseRepository.findAllByOrderByNameAsc().stream()
                 .map(ExerciseResponse::from)
                 .toList();
     }
