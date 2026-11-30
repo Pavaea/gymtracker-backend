@@ -2,6 +2,7 @@ package com.gymtracker.backend.service;
 
 import com.gymtracker.backend.domain.exercise.Exercise;
 import com.gymtracker.backend.domain.exercise.ExerciseRepository;
+import com.gymtracker.backend.domain.exercise.Muscle;
 import com.gymtracker.backend.domain.session.WorkoutSession;
 import com.gymtracker.backend.domain.session.WorkoutSessionRepository;
 import com.gymtracker.backend.domain.session.WorkoutSet;
@@ -10,13 +11,18 @@ import com.gymtracker.backend.web.dto.E1rmPointResponse;
 import com.gymtracker.backend.web.dto.PersonalRecordResponse;
 import com.gymtracker.backend.web.dto.PersonalRecordResponse.E1rmRecord;
 import com.gymtracker.backend.web.dto.PersonalRecordResponse.LiftRecord;
+import com.gymtracker.backend.web.dto.WeeklyStatsResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.Clock;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.temporal.TemporalAdjusters;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -39,10 +45,13 @@ public class StatsService {
 
     private final WorkoutSessionRepository sessionRepository;
     private final ExerciseRepository exerciseRepository;
+    private final Clock clock;
 
-    public StatsService(WorkoutSessionRepository sessionRepository, ExerciseRepository exerciseRepository) {
+    public StatsService(WorkoutSessionRepository sessionRepository, ExerciseRepository exerciseRepository,
+                        Clock clock) {
         this.sessionRepository = sessionRepository;
         this.exerciseRepository = exerciseRepository;
+        this.clock = clock;
     }
 
     public List<PersonalRecordResponse> getPersonalRecords(String username) {
@@ -71,6 +80,33 @@ public class StatsService {
                 .map(e -> new E1rmPointResponse(e.workSet().date(), e.workSet().sessionId(), e.e1rm(),
                         e.workSet().set().getWeight(), e.workSet().set().getReps()))
                 .toList();
+    }
+
+    public List<WeeklyStatsResponse> getWeeklyStats(String username, int weeks) {
+        LocalDate currentWeek = weekStart(LocalDate.now(clock));
+        LocalDate firstWeek = currentWeek.minusWeeks(weeks - 1);
+        Map<LocalDate, List<WorkSet>> setsByWeek = workSets(username)
+                .filter(ws -> !ws.date().isBefore(firstWeek))
+                .collect(Collectors.groupingBy(ws -> weekStart(ws.date())));
+
+        return Stream.iterate(currentWeek, week -> week.minusWeeks(1))
+                .limit(weeks)
+                .map(week -> toWeeklyStats(week, setsByWeek.getOrDefault(week, List.of())))
+                .toList();
+    }
+
+    private static WeeklyStatsResponse toWeeklyStats(LocalDate weekStart, List<WorkSet> sets) {
+        double totalVolume = sets.stream().mapToDouble(ws -> ws.set().getVolume()).sum();
+        Map<Muscle, Double> setsPerMuscle = new EnumMap<>(Muscle.class);
+        for (WorkSet ws : sets) {
+            ws.exercise().getPrimaryMuscles().forEach(m -> setsPerMuscle.merge(m, 1.0, Double::sum));
+            ws.exercise().getSecondaryMuscles().forEach(m -> setsPerMuscle.merge(m, 0.5, Double::sum));
+        }
+        return new WeeklyStatsResponse(weekStart, totalVolume, sets.size(), setsPerMuscle);
+    }
+
+    private static LocalDate weekStart(LocalDate date) {
+        return date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
     }
 
     private static PersonalRecordResponse toPersonalRecord(List<WorkSet> sets) {
