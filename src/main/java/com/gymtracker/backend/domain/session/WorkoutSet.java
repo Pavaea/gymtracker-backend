@@ -2,6 +2,7 @@ package com.gymtracker.backend.domain.session;
 
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Entity
@@ -14,6 +15,7 @@ public class WorkoutSet {
     private double weight;
     private Integer rir;
     private boolean warmup;
+    private LocalDateTime loggedAt;
 
     @ManyToOne
     @JoinColumn(name = "performed_exercise_id")
@@ -69,6 +71,14 @@ public class WorkoutSet {
 
     public void setWarmup(boolean warmup) {
         this.warmup = warmup;
+    }
+
+    public LocalDateTime getLoggedAt() {
+        return loggedAt;
+    }
+
+    public void setLoggedAt(LocalDateTime loggedAt) {
+        this.loggedAt = loggedAt;
     }
 
     public double getVolume() {
