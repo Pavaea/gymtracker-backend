@@ -1,14 +1,14 @@
-# Stage 1: Build
-FROM gradle:8.5-jdk21 AS build
+FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
-COPY . .
-RUN chmod +x ./gradlew
-RUN gradle build -x test --no-daemon
+COPY gradlew settings.gradle build.gradle ./
+COPY gradle gradle
+COPY src src
+RUN ./gradlew bootJar --no-daemon
 
-
-# Stage 2: Run
-FROM eclipse-temurin:21
+FROM eclipse-temurin:21-jre
 WORKDIR /app
+RUN useradd --system --no-create-home app
 COPY --from=build /app/build/libs/*.jar app.jar
+USER app
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

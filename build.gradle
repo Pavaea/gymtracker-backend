@@ -52,3 +52,7 @@ spotless {
 		endWithNewline()
 	}
 }
+
+tasks.named('jar') {
+	enabled = false
+}

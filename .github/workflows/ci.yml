@@ -20,3 +20,6 @@ jobs:
 
       - name: Build and test
         run: ./gradlew build
+
+      - name: Build Docker image
+        run: docker build -t gymtracker-backend .
