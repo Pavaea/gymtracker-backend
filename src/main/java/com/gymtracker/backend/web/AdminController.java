@@ -2,110 +2,48 @@ package com.gymtracker.backend.web;
 
 import com.gymtracker.backend.domain.user.AppUser;
 import com.gymtracker.backend.domain.user.AppUserRepository;
-import com.gymtracker.backend.domain.user.Role;
-import java.util.HashMap;
+import com.gymtracker.backend.web.dto.UserResponse;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.User;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
-@RequestMapping("/admin")
+@RequestMapping("/api/admin/users")
 public class AdminController {
+
     private final AppUserRepository appUserRepository;
-    private final PasswordEncoder passwordEncoder;
 
-    public AdminController(AppUserRepository appUserRepository, PasswordEncoder passwordEncoder) {
+    public AdminController(AppUserRepository appUserRepository) {
         this.appUserRepository = appUserRepository;
-        this.passwordEncoder = passwordEncoder;
     }
 
-    @GetMapping("")
-    public Map<String, Object> adminIndex(@AuthenticationPrincipal User user) {
-        AppUser appUser = appUserRepository
-                .findByUsername(user.getUsername())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
-        List<AppUser> allUsersBesidesHim = appUserRepository.findAll();
-        allUsersBesidesHim.remove(appUser);
-
-        Map<String, Object> response = new HashMap<>();
-        response.put("username", appUser.getUsername());
-        response.put("role", "ADMIN");
-        response.put("totalUsers", allUsersBesidesHim.size());
-        response.put("users", allUsersBesidesHim);
-        return response;
+    @GetMapping
+    public List<UserResponse> getUsers() {
+        return appUserRepository.findAll().stream()
+                .sorted(Comparator.comparing(AppUser::getUsername))
+                .map(UserResponse::from)
+                .toList();
     }
 
-    @GetMapping("/add-user")
-    public String adminAddUser() {
-        return "admin-add-user";
-    }
-
-    @PostMapping("/save-new-user")
-    public String adminNewUser(
-            @RequestParam String username,
-            @RequestParam String password,
-            @RequestParam String role,
-            @AuthenticationPrincipal User user,
-            Model model) {
-        // load the Admin itself
-        AppUser appUser = appUserRepository
-                .findByUsername(user.getUsername())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
-        Optional<AppUser> checkIfExists = appUserRepository.findByUsername(username);
-        if (checkIfExists.isPresent()) {
-            return "redirect:/admin/add-user?exists=true";
+    @DeleteMapping("/{userId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteUser(@AuthenticationPrincipal User admin, @PathVariable UUID userId) {
+        AppUser user = appUserRepository
+                .findById(userId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+        if (user.getUsername().equals(admin.getUsername())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Admins cannot delete themselves");
         }
-        // create new User
-        AppUser newUser = new AppUser();
-        newUser.setUsername(username);
-        newUser.setRole(Role.valueOf(role));
-        newUser.setPasswordHash(passwordEncoder.encode(password));
-        // save new User
-        appUserRepository.save(newUser);
-
-        return "redirect:/admin";
-    }
-
-    @GetMapping("/remove-user")
-    public String adminRemoveUser(Model model, @AuthenticationPrincipal User user) {
-        // load the Admin itself
-        AppUser appUser = appUserRepository
-                .findByUsername(user.getUsername())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
-        // give to the model all other users.
-        List<AppUser> allUsersBesidesHim = appUserRepository.findAll();
-        allUsersBesidesHim.remove(appUser);
-        model.addAttribute("users", allUsersBesidesHim);
-
-        return "admin-remove-user";
-    }
-
-    @PostMapping("/remove-chosen-user")
-    public String adminRemoveChosenUser(
-            Model model,
-            @AuthenticationPrincipal User user,
-            @RequestParam("chosen-user") String chosenUser,
-            @RequestParam("im-sure") String checkbox) {
-        // load the user to delete from DB
-        AppUser userToDelete = appUserRepository
-                .findByUsername(chosenUser)
-                .orElseThrow(() -> new IllegalStateException("User not found"));
-        // load the logged user
-        AppUser loggedUser = appUserRepository
-                .findByUsername(user.getUsername())
-                .orElseThrow(() -> new IllegalStateException("User not found"));
-
-        if (userToDelete.getUsername().equals(loggedUser.getUsername())) {
-            throw new IllegalArgumentException("Can't delete the logged User");
-        }
-        if (checkbox.equals("on")) {
-            appUserRepository.delete(userToDelete);
-        }
-        return "redirect:/admin";
+        appUserRepository.delete(user);
     }
 }

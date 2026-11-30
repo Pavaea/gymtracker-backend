@@ -43,10 +43,14 @@ abstract class IntegrationTest {
     private PasswordEncoder passwordEncoder;
 
     String createUser() {
+        return createUser(Role.USER);
+    }
+
+    String createUser(Role role) {
         AppUser user = new AppUser();
         user.setUsername("user-" + UUID.randomUUID());
         user.setPasswordHash(passwordEncoder.encode(PASSWORD));
-        user.setRole(Role.USER);
+        user.setRole(role);
         return userRepository.save(user).getUsername();
     }
 
