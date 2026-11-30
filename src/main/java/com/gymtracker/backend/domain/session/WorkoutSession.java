@@ -14,9 +14,6 @@ public class WorkoutSession {
     @GeneratedValue
     private UUID id;
 
-    @Transient
-    private WorkoutFeedback feedback;
-
     @ManyToOne
     @JoinColumn(name = "app_user_id")
     private AppUser appUser;
@@ -50,14 +47,6 @@ public class WorkoutSession {
 
     public List<PerformedExercise> getExercises() {
         return exercises;
-    }
-
-    public WorkoutFeedback getFeedback() {
-        return feedback;
-    }
-
-    public void setFeedback(WorkoutFeedback feedback) {
-        this.feedback = feedback;
     }
 
     public AppUser getUser() {
