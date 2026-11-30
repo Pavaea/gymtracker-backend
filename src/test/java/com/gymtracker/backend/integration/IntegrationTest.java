@@ -55,9 +55,13 @@ abstract class IntegrationTest {
     }
 
     String login(String username) throws Exception {
+        return loginAs(username, PASSWORD);
+    }
+
+    String loginAs(String username, String password) throws Exception {
         String body = mvc.perform(post("/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, PASSWORD)))
+                        .content("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password)))
                 .andExpect(status().isOk())
                 .andReturn()
                 .getResponse()
