@@ -4,6 +4,7 @@ import com.gymtracker.backend.domain.user.AppUser;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -23,9 +24,13 @@ public class WorkoutSession {
     private LocalDateTime startTime;
     private LocalDateTime endTime;
 
-//    @OneToMany(mappedBy = "workout_session", cascade = CascadeType.ALL, orphanRemoval = true)
-//    @JoinColumn(name = "exercises_id")
-//    private List<PerformedExercise> exercises;
+    @OneToMany(mappedBy = "workoutSession", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("orderInSession")
+    private List<PerformedExercise> exercises = new ArrayList<>();
+
+    public UUID getId() {
+        return id;
+    }
 
     public LocalDateTime getStartTime() {
         return startTime;
@@ -43,14 +48,10 @@ public class WorkoutSession {
         this.endTime = endTime;
     }
 
-//    public List<PerformedExercise> getExercises() {
-//        return exercises;
-//    }
-//
-//    public void setExercises(List<PerformedExercise> exercises) {
-//        this.exercises = exercises;
-//    }
-//
+    public List<PerformedExercise> getExercises() {
+        return exercises;
+    }
+
     public WorkoutFeedback getFeedback() {
         return feedback;
     }
@@ -67,14 +68,20 @@ public class WorkoutSession {
         this.appUser = appUser;
     }
 
+    public void addExercise(PerformedExercise exercise) {
+        exercise.setWorkoutSession(this);
+        exercise.setOrderInSession(exercises.size() + 1);
+        exercises.add(exercise);
+    }
 
+    public void close() {
+        endTime = LocalDateTime.now();
+    }
 
-    //Add exercise to session
-    //
-    //Add set to exercise
-    //
-    //Close session
-    //
+    public boolean isClosed() {
+        return endTime != null;
+    }
+
     //Track total volume
     //
     //Get session duration
